@@ -1,0 +1,398 @@
+Treat this prompt as the complete source of truth. Work only from the text below and the files/screenshots it explicitly references.
+Use only information provided in this prompt; disregard any environment context such as gitStatus.
+
+Before writing any code or producing a plan, read this entire prompt carefully
+AND open every file it references — use your Read tool on each screenshot
+(they are images, inspect them visually) and on the sample data file (skim
+columns, ranges, and a few rows). Your clarifying questions must be grounded
+in what you actually saw in those files, not just the prose description. If
+you ask a question that any of the referenced files already answers, you
+skipped this step.
+
+Think carefully before responding. Your FIRST response must be a numbered list
+of clarifying questions — nothing else. Focus on anything that is ambiguous or
+where a wrong assumption would require a rewrite. Especially look for gaps in:
+  - Interactivity: selection granularity, cross-chart linking, hover contents,
+    clear/deselect gestures
+  - Business logic: formulas, edge cases, threshold values
+  - Data: column types, any joins or transformations implied but not stated
+
+After I answer your questions, think step by step through the full interaction
+model and module boundaries. Deliver the plan in two parts, waiting for
+confirmation after each part before continuing. After each part is confirmed
+(with any corrections incorporated), write it to a markdown file in the app
+directory:
+  Part A → design.md
+  Part B → plan.md
+
+Part A, Design:
+1. A brief summary of each component you will build
+2. A complete list of all interactive behaviors you will implement
+3. Known unknowns — questions you chose not to ask in the initial round
+   but would have asked if given another round. State each as a question
+   and note the interpretation you intend to use if it goes unanswered.
+   This lets me pick off any that look load-bearing before you commit to
+   them.
+4. Any remaining assumptions (where you chose an interpretation and why)
+
+  If you have corrections or changes, state them now. If my answers to
+  your known-unknowns questions reveal further ambiguity, you may ask
+  another round of questions before proceeding — that is cheaper than a
+  rewrite. Incorporate the feedback and respond with only the revised
+  items. Then write the confirmed part to design.md (using the Write
+  tool) before proceeding to Part B. Do not start Part B until the file
+  is on disk.
+
+Part B, Plan:
+5. Any information that is still missing
+6. An implementation plan: list every file you will create, what it is
+   responsible for, and the order you will build them in
+
+  If you want to change the file list or build order, state it now.
+  Incorporate the feedback and respond with only the revised items. Then
+  write the confirmed part to plan.md (using the Write tool) before
+  delivering any code files. Do not start file delivery until plan.md is
+  on disk.
+
+Wait for my confirmation of both parts. Then deliver one file at a time:
+show the file contents, wait for my confirmation, write the file to disk, then
+proceed to the next file.
+
+---
+
+I need you to port a BI dashboard to a self-contained Plotly Dash web application.
+
+Code quality requirements — follow these exactly:
+
+1. Use Plotly Dash with dash-bootstrap-components for layout
+2. Use pandas for all data handling
+3. Comment every function with a docstring explaining what it does and why it
+   is structured that way
+4. Add an inline comment above every major code block (data loading, layout
+   definition, each callback) explaining the design decision — not just what
+   it does, but why it is done that way
+5. If you make a choice between two reasonable approaches (e.g., a single
+   multi-output callback vs. separate callbacks), note which you chose and
+   why in a comment
+6. Data connection: as described in the Data Source section below.
+7. The app must run with `python app.py` after `pip install -r requirements.txt`
+8. Dependencies come before code. Before writing any application file:
+   (a) Ensure a Python virtual environment is active (check via
+       `python -c "import sys; print(sys.prefix != sys.base_prefix)"` —
+       if False, create one with `python -m venv .venv` and activate it
+       using the command appropriate to the current shell).
+   (b) Deliver requirements.txt pinning each package to the latest stable
+       release on PyPI. Look up current versions via `pip index versions
+       <package>` or https://pypi.org/pypi/<package>/json — do not guess
+       from training memory, as dash and plotly ship frequent bug fixes.
+   (c) Run `pip install -r requirements.txt`.
+   (d) Confirm the installed version of each key package before writing
+       code against it (`python -c "import <pkg>; print(<pkg>.__version__)"`).
+       If an installed version's API differs from what you recall, consult
+       the package's current docs (WebFetch changelog or API reference)
+       before writing code against the changed surface.
+   Application files are written against the installed APIs, not guessed.
+9. Prefer clarity over cleverness. If a simpler approach works, use it.
+10. Build only what this prompt describes. When something is ambiguous, pick
+    the simpler interpretation and record the assumption in a code comment.
+11. Structure the app as multiple modules:
+      server.py                   — creates the Dash app instance, nothing else
+      data.py                     — data loading and all business logic calculations
+      layout.py                   — Dash layout definition, imports from components/
+      callbacks.py                — all Dash callbacks, imports app from server.py
+      components/                 — one file per visual component
+          __init__.py             — re-exports all components for clean imports
+          wafer_yield.py          — wafer yield line chart
+          stats_table.py          — stats summary table
+          box_plot.py             — trellised box plot
+          wafer_maps.py           — trellised wafer heat maps
+      app.py                      — entry point: imports layout and callbacks, runs server
+    This structure avoids circular import issues: server.py is the only file
+    that creates the app object; everything else imports from it.
+    Keep each file under ~500 lines.
+12. Deliver one file at a time: show the file contents, stop and wait for my
+    confirmation, write the file to disk, then proceed to the next file.
+
+---
+
+## Dashboard Overview
+
+Source tool: Spotfire
+Purpose: Wafer-level yield visualization and process control monitoring for
+GaAs HEMT device fabrication. Used by process engineers to review yield
+patterns and parameter distributions lot by lot.
+
+Layout:
+At the top left there is a selection area with three dropdowns for filtering: Lot ID, Wafer ID, and Test Name.
+Below it is a Wafer Yield chart and a statistics summary table driven by selections in the Wafer Yield chart.
+To the right is a Box Plot and statistical summary based on the selection area.
+Below all of it are Wafer Maps based on the selections made in the same selection area.
+
+Reference material (open each of these with your Read tool before answering —
+they are the only visual source of truth for layout, proportions, and visual
+encoding):
+  @example/screenshots/full.png
+  @example/screenshots/selections.png
+  @example/screenshots/boxplot_select.png
+
+---
+
+## Data Source
+
+Connection type: CSV file
+File: wafer_data.csv
+Path: data/wafer_data.csv (relative to app.py)
+
+Schema:
+  lot_id    (string) : manufacturing lot identifier, e.g. "LOT001"
+  wafer_id  (string) : wafer identifier within the lot, e.g. "W01"
+  die_row   (int)    : die row position on the wafer, 1-indexed from top
+  die_col   (int)    : die column position on the wafer, 1-indexed from left
+  test_name (string) : parameter name (Vp, Idss, Gm, etc.) or pass_fail
+  value     (float)   : the measured value for the test_name parameter; for pass_fail rows, this is 1.0 for pass and 0.0 for fail
+  lsl       (float)   : lower spec limit for this parameter
+  usl       (float)   : upper spec limit for this parameter
+
+Dataset size: 2 lots, 5 wafers per lot, ~2000 die per wafer
+
+Sample data: @example/dashboard/data/wafer_data.csv
+(Open this with the Read tool before answering — confirm column types,
+value ranges, and any quirks the schema description missed.)
+
+---
+
+## Chart Inventory
+
+### 1. Wafer Yield
+Type: line with a visible marker at every wafer point
+X-axis: Lot_id > Wafer_id (categorical, e.g. "LOT001_W01")
+Y-axis: Yield (sum(passing)/total tested), shown as a percentage
+Hover tooltip: lot_id, wafer_id, Yield (shown as a percentage)
+Default state: every lot and wafer in the dataset
+Filter behavior: this chart always shows the full dataset. It is NOT filtered by the Lot ID, Wafer ID, or Parameter dropdowns.
+
+### 2. Stats Summary Table (below the Wafer Yield chart)
+Type: data table with one row per test_name — including pass_fail
+Columns: Parameter, count, median, average, q1, q3, std dev, outliers, cpu, cpl, cpk
+Scope: driven only by the selection in the Wafer Yield chart. The three dropdowns have no effect.
+Default: When nothing is selected, the table shows stats over the full dataset.
+pass_fail row: cpu, cpl, cpk cells are blank (pass_fail has no spec limits).
+
+### 3. Box Plot
+Type: trellised box plot — one panel per selected parameter, panels stacked top to bottom. Inside each panel, one box per lot_wafer.
+X-axis (inside each panel): lot_wafer (e.g. "LOT001_W01")
+Y-axis: value
+Trellis layout: rows = parameter, one column. When multiple parameters are selected, the panels stack vertically.
+Points: every individual die is visible as a point on the box plot and can be selected.
+Hover tooltip: stats for the hovered box only — lot_id, wafer_id, median, Q1, Q3, min, max.
+Reference lines (horizontal, per panel; skipped for the pass_fail panel since it has no spec limits):
+  USL — upper spec limit
+  LSL — lower spec limit
+Selection color: only individual points change color when selected (selected points turn blue). The boxes themselves do not change color.
+Default state: driven by the three dropdowns.
+
+### 4. Wafer Maps
+Type: grid of wafer maps — rows = parameter, columns = lot_wafer, one panel per (parameter × lot_wafer) combination. Individual die can be lasso- or box-selected.
+X-axis (inside each panel): die_col
+Y-axis (inside each panel): die_row, inverted so row 1 appears at the top (matching physical wafer orientation)
+Color: continuous gradient over the value range (any gradient is fine).
+Color normalization scope: per parameter (per trellis row).
+Off-wafer positions (grid cells with no row anywhere in the full dataset for that lot_id/wafer_id): not drawn — transparent, page background shows through.
+Inside-wafer positions that exist in the full dataset but are absent from the current filter: shown as gray (#cccccc) with no tooltip.
+Selection behavior: selected die stay at full color; non-selected die are dimmed. Selection round-trips with the Box Plot (see Interactivity).
+Default state: driven by the three dropdowns.
+
+---
+
+## Interactivity
+
+### Lot ID dropdown
+  Type: multi-select dropdown
+  Options: unique lot_id values from the full dataset, sorted alphabetically
+  On change: updates the box plot, wafer maps, and the summary table below the box plot. Any active die selection is cleared.
+  Default: first lot_id alphabetically
+  Cascades from: none
+  Empty selection: if the user clears the dropdown to zero selections, the box plot, wafer maps, and summary table below the box plot show nothing (empty panels).
+  Select All: the dropdown has a "Select All" button that picks every available option.
+
+### Wafer ID dropdown
+  Type: multi-select dropdown
+  Options: all unique wafer_id values from the full dataset, sorted alphabetically
+  On change: updates the box plot, wafer maps, and the summary table below the box plot. Any active die selection is cleared.
+  Default: all wafers selected
+  Cascades from: none — wafer list is independent of lot selection
+  Empty selection: if cleared, downstream charts and the summary table show nothing.
+  Select All: the dropdown has a "Select All" button.
+
+### Parameter dropdown
+  Type: multi-select dropdown
+  Options: every unique test_name in the data, shown in lowercase (vp, idss, gm, pass_fail). pass_fail is a valid option.
+  On change: updates the box plot, wafer maps, and the summary table below the box plot. Any active die selection is cleared.
+  Default: the first test_name in the data's natural order ("vp").
+  Cascades from: none
+  Empty selection: if cleared, downstream charts and the summary table show nothing.
+  Select All: the dropdown has a "Select All" button.
+
+#### Wafer Yield chart
+  Hover tooltip: Lot ID, Wafer ID, Yield (formatted as a percentage, e.g. "83.24%")
+  Rendering: line with a visible marker at every wafer point so individual points can be clicked and lasso/box-selected.
+  Selection granularity: wafer-level — each selectable point represents one
+    (lot_id, wafer_id) pair. Both single-click and lasso/box-select work;
+    either gesture drives the Stats Summary Table.
+  On select: the Stats Summary Table updates to show stats for only the
+    selected wafer(s). When nothing is selected, the table shows stats
+    over the full dataset (the dropdowns never filter this table).
+  Filter independence: this chart is never filtered by the three dropdowns — it always shows every lot and wafer.
+  Reverse link: none — yield chart is not driven by other charts
+  Clear gesture: double-click on the chart background clears the selection
+
+#### Box Plot
+  Hover tooltip: show stats for the hovered box only — lot_id, wafer_id,
+    median, Q1, Q3, min, max. Limit the tooltip to that single box.
+  Selection granularity: record-level — each point in the box plot is
+    one die, identified by (lot_id, wafer_id, die_row, die_col). The
+    same identifier is used in the Wafer Maps, so a die selected in one
+    chart corresponds to the same die in the other and selections
+    round-trip between the two charts.
+    Selecting a subset of points (e.g., outliers above the USL) selects
+    those specific die, not the entire wafer column.
+    Example: the heart-shaped wafer has outlier die arranged in a heart
+    pattern. Selecting the outlier points in the box plot should highlight
+    exactly those die positions in the wafer map, revealing the heart shape.
+  On select: selected die stay at full color in the wafer maps; all
+    other die are dimmed. In the box plot, only the individual selected
+    points turn blue — the boxes themselves do not change color. The
+    summary table below the box plot is not affected — it always shows
+    stats for every visible wafer.
+  Reverse link: yes — selecting die in the wafer maps highlights the
+    same die in the box plot (same record-level granularity, same die
+    identifier).
+  Clear gesture: clicking an already-selected item deselects it (toggle);
+    clicking empty chart space also clears the selection
+
+#### Wafer Maps
+  Hover tooltip: lot_id, wafer_id, die_row, die_col, parameter value
+  Default state: all die shown at full color — dimming only appears once a
+    selection is active
+  Selection granularity: record-level — lasso or box-select a region of
+    die, each identified by (lot_id, wafer_id, die_row, die_col). The
+    same identifier is used in the Box Plot, so selections round-trip
+    between the two charts. Single-click also supported (selects one
+    die).
+  On select: selected die stay at full color; all other die are dimmed.
+    The box plot highlights the same die (individual points turn blue;
+    the boxes themselves do not change). The summary table below the
+    box plot is not affected — it always shows stats for every visible
+    wafer.
+  Reverse link: yes — driven by box plot selection (described above);
+    same record-level granularity, same die identifier.
+  Clear gesture: same as the box plot — clicking a selected die or
+    empty space clears the selection
+
+#### Summary Table below the Box Plot
+  Orientation: columns = lot_wafer (one column per visible wafer, headers like LOT001_W01); rows = the stats metrics (count, median, average, q1, q3, std dev, outliers, cpu, cpl, cpk).
+  Multi-parameter handling: one combined scrollable table. When multiple parameters are selected, a "Parameter" column is added so each row identifies its (parameter, metric) pair. Rows are grouped by parameter inside the single table.
+  Scrolling: horizontal and vertical scroll so the table handles many wafers and many parameters without overflowing the layout.
+  Scope: filtered by the three dropdowns (Lot / Wafer / Parameter). Not affected by any selection in the box plot, wafer maps, or wafer yield chart.
+  pass_fail rows: cpu, cpl, cpk cells are blank.
+  Interactivity: hover only — no click behavior.
+
+---
+
+## Business Logic
+
+### test_name normalization
+The CSV stores test_name values in mixed case (Vp, Idss, Gm, pass_fail).
+Normalize to lowercase on load so dropdown options, axis labels, table
+headers, and all filtering use lowercase values (vp, idss, gm,
+pass_fail) uniformly.
+
+### Pass/fail rule
+A die passes if ALL three parameters (vp, idss, gm) are within spec
+simultaneously. The pass_fail column in the CSV already encodes this —
+use it directly rather than recomputing from the raw parameter values.
+
+### Cpk (shown in both stats tables)
+Formula:
+    Cpu = (USL - mean) / (3 * std)
+    Cpl = (mean - LSL) / (3 * std)
+    Cpk = min(Cpu, Cpl)
+
+### Outliers
+Defined by the Tukey rule: a value is an outlier if it is below
+Q1 − 1.5·IQR or above Q3 + 1.5·IQR, where IQR = Q3 − Q1. Counted per
+parameter over the data visible in the table at the time of display.
+
+### Display formatting
+Yield: shown as a percentage (0–100%) with two decimal places in both
+  axis labels and hover tooltips (e.g. "83.24%").
+Cpk / Cpu / Cpl: three decimal places.
+Other summary metrics (median, average, Q1, Q3, std dev): three
+  decimal places.
+count and outliers: integer.
+pass_fail parameter rows: cpu, cpl, and cpk cells are blank (no spec
+  limits exist).
+
+### Wafer grid dimensions
+Infer grid size at runtime from max(die_row) and max(die_col) in the
+filtered data.
+
+### Edge cases
+Cpk: if std is zero (all identical values), display "N/A" rather than
+  dividing by zero.
+Off-wafer positions (grid cells with no row anywhere in the full
+  dataset for a given lot_id/wafer_id): not drawn — transparent, page
+  background shows through.
+Inside-wafer positions that exist in the full dataset but are absent
+  from the current filter: shown as gray (#cccccc) with no tooltip.
+
+---
+
+## Output Requirements
+
+App directory: example/dashboard/ (relative to repository root). Create all
+files inside this directory. All paths below are relative to it.
+
+Deliver the files from your implementation plan one at a time. For each file:
+show the contents, wait for my confirmation, write the file to disk, then
+proceed to the next. Suggested order:
+  requirements.txt          deliver FIRST; install before writing any other file
+  server.py
+  data.py                   think carefully: long-format reshape, Cpk edge cases
+  components/__init__.py
+  components/wafer_yield.py
+  components/stats_table.py
+  components/box_plot.py    think carefully: trellis layout, selection behavior
+  components/wafer_maps.py  think carefully: die grid construction, Y-axis inversion
+                              (row 1 at top), selection muting, color encoding
+  layout.py
+  callbacks.py              think carefully: full callback graph, cross-chart linking,
+                              selection state shared between box plot and wafer maps
+  app.py
+
+The app runs with:
+  pip install -r requirements.txt
+  python app.py
+
+Default port: 8050
+Browser tab title: "Wafer Yield Dashboard"
+Visible page heading: "Wafer Yield Dashboard — CS MANTECH Demo"
+Data connection: CSV at data/wafer_data.csv
+
+Include only the features described in this prompt. Omit authentication.
+
+After all files are written, run `python app.py` (dependencies were
+installed in step 8 before any code was written). Confirm the server
+starts without error and report the URL where the app is listening.
+If startup fails, show the error, propose a fix, wait for my
+confirmation, then apply it.
+
+Once the app is running, perform a self-review against the design. Walk
+through design.md and plan.md item by item, and produce a two-column
+report: "Built as planned" vs "Deviated because X". Every component,
+behavior, and assumption goes in exactly one column. If the "Deviated"
+column is empty, say so explicitly. List anything that cannot be
+verified without interacting with the UI under "Deviated" with reason
+"requires manual UI verification" rather than claiming success. Write
+the report to review.md in the app directory (using the Write tool)
+before considering the task complete.

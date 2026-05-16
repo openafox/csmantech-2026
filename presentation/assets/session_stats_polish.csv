@@ -1,0 +1,7 @@
+Time (UTC),Duration (s),API Calls,Context Tokens,Output Tokens,Action
+23:41,112.6,11,5087505,20726,Density-aware jitter - scatter cloud takes the violin shape of each lot_wafer's distribution
+23:48,48.5,16,7492933,9771,"Drop scatter opacity to 0.12, size to 3, hoverinfo='skip' so box-only hover wins"
+23:55,54.5,8,3779373,4827,Box-plot tick labels horizontal at 10pt
+23:57,68.1,8,3811922,12679,Wafer-map header font 10pt + None subplot titles + tighter vertical_spacing
+00:02,102.8,11,5310906,15083,Aspect-ratio-aware figure height to kill the selectable empty space; box-plot labels onto two lines
+00:06,115.3,16,7863414,18875,Per-row colorbars on wafer maps; box-plot vertical_spacing 0.10 -> 0.05

@@ -1,0 +1,7 @@
+Time (UTC),Duration (s),API Calls,Context Tokens,Output Tokens,Action
+23:41,112.6,11,5087505,20726,Density-aware jitter
+23:48,48.5,16,7492933,9771,"Scatter opacity 0.12, size 3; box-only hover wins"
+23:55,54.5,8,3779373,4827,"Box-plot tick labels horizontal, 10pt"
+23:57,68.1,8,3811922,12679,Wafer-map headers 10pt; drop subplot titles; tighten spacing
+00:02,102.8,11,5310906,15083,Aspect-ratio-aware figure height; two-line box-plot labels
+00:06,115.3,16,7863414,18875,Per-row colorbars on wafer maps; tighter box-plot vertical spacing

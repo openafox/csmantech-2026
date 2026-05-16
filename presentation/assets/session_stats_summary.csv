@@ -1,0 +1,9 @@
+Time (UTC),Duration (s),API Calls,Context Tokens,Output Tokens,Action
+16:25,162.8,13,547142,28266,Read prompt + screenshots + CSV; deliver round-1 clarifying questions
+16:41,138.2,4,227120,17450,Draft Part A design; revise after cross-chart linking question
+17:00,103.2,3,191135,9934,Write design.md; deliver Part B plan
+17:12,177.7,38,2994606,36511,Pin deps + requirements.txt; install deps and verify versions
+17:18,267.4,18,1866820,48806,"Deliver mechanics: server.py, data.py, components/__init__.py"
+17:34,583.5,25,3531336,102762,"Deliver visuals: wafer_yield, stats_table, box_plot, wafer_maps"
+17:59,263.3,12,2171892,46950,Deliver layout.py and callbacks.py
+18:06,159.1,19,3754578,26247,Write app.py; start server; verify endpoints; write review.md

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Virtual environment
+.venv/
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Office lock files
+~$*.pptx
+
+# build_slides.py emits this still-image variant alongside the main deck.
+# It is regenerable; the main cs-mantech-2026.pptx is what we ship.
+cs-mantech-2026-flat.pptx

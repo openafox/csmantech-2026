@@ -1,0 +1,51 @@
+Copyright © 2026 Qorvo, Inc.
+
+This license covers the talk-performance materials in this repository:
+
+  presentation/slides/talk_script.md
+  presentation/docs/talk_design.md
+  presentation/docs/build_plan.md
+  presentation/assets/generated/gen_*.png       (talk-specific charts)
+  presentation/assets/videos/*.mp4              (demo recordings)
+  presentation/assets/images/demo/*.png         (demo screenshots)
+
+It also covers the deck artifact (cs-mantech-2026.pptx) produced by
+running `python presentation/slides/build_slides.py` against the
+materials above — the .pptx is built locally, not shipped here, but
+the talk content it embeds is licensed under the same terms.
+
+These materials are licensed under the Creative Commons Attribution-
+NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA-4.0).
+
+You are free to:
+
+  Share — copy and redistribute the material in any medium or format.
+  Adapt — remix, transform, and build upon the material.
+
+Under the following terms:
+
+  Attribution — You must give appropriate credit (Austin Fox / Qorvo,
+  Inc., CS MANTECH 2026), provide a link to the license, and indicate
+  if changes were made. You may do so in any reasonable manner, but not
+  in any way that suggests the licensor endorses you or your use.
+
+  NonCommercial — You may not use the material for commercial purposes.
+
+  ShareAlike — If you remix, transform, or build upon the material, you
+  must distribute your contributions under the same license as the
+  original.
+
+  No additional restrictions — You may not apply legal terms or
+  technological measures that legally restrict others from doing anything
+  the license permits.
+
+The full legal text is published at:
+
+  https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+----
+
+All other files in this repository — including the prompt template,
+the example dashboard code, build scripts, generated data, and chart
+generators — are licensed separately under the Apache 2.0 License.
+See LICENSE.

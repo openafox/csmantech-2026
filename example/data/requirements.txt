@@ -1,0 +1,6 @@
+# Dependencies for generator.py (regenerating the sample dataset) and
+# the pytest tests under tests/. The dashboard app has its own pinned
+# requirements in ../dashboard/requirements.txt.
+pandas>=2.0.0
+numpy>=1.24.0
+pytest>=7.4.0

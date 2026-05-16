@@ -1,0 +1,17 @@
+Time (UTC),Duration (s),API Calls,Context Tokens,Output Tokens,Action
+16:25,162.8,13,547142,28266,Read prompt + screenshots + CSV; deliver round-1 clarifying questions
+16:41,95.8,2,107390,12164,Receive answers to Q1-12; draft Part A design
+16:56,42.4,2,119730,5286,Answer cross-chart linking question; revise Part A
+17:00,103.2,3,191135,9934,Write design.md; deliver Part B plan
+17:12,99.1,26,1954538,31773,Write plan.md; create venv; pin deps; deliver requirements.txt
+18:07,78.6,12,1040068,4738,Install deps; verify versions; deliver server.py
+18:11,146.4,5,445910,29492,Write server.py; deliver data.py + smoke test
+18:18,75.1,8,864053,11686,Write data.py; deliver components/__init__.py
+18:21,45.9,5,556857,7628,Write __init__.py; deliver wafer_yield.py
+18:27,99.9,5,581708,18958,Write wafer_yield.py; deliver stats_table.py
+18:30,159.1,5,638178,26151,Write stats_table.py; deliver box_plot.py
+18:36,201.2,6,855348,35504,Write box_plot.py; deliver wafer_maps.py
+18:47,123.3,9,1456102,22149,Write wafer_maps.py + smoke-test all components; deliver layout.py
+18:52,224.1,6,1025588,39234,Write layout.py; deliver callbacks.py
+18:53,39.2,6,1146304,7716,Write callbacks.py; deliver app.py
+18:59,159.1,19,3754578,26247,Write app.py; start server; verify endpoints; write review.md

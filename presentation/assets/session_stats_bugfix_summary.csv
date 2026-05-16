@@ -1,0 +1,9 @@
+Time (UTC),Duration (s),API Calls,Context Tokens,Output Tokens,Action
+21:08,361.4,20,4636167,78866,Diagnose selection-flash bug; switch from full figure rebuild to dash.Patch on selectedpoints
+21:20,382.8,28,7609143,106462,Cross-chart selections wipe; explain Plotly bounce mechanism
+21:52,249.3,8,2401784,72409,Enumerate 4 selection mechanisms; explain why layout.selections can't escape null-fire
+22:05,142.8,18,5870282,20793,Apply stale-outline fix; discover Plotly precedence overrides selectedpoints
+22:16,309.9,13,4506886,57356,Move visuals to clientside JS (Plotly.restyle / relayout); bounce persists
+22:28,453.9,24,9166190,59533,Settle on bounce-signature detection; apply timing + source-mismatch gate
+22:48,295.7,18,7301211,61376,"Bug clears on first cross-chart select; logs reveal Plotly fires {points: []}; generalize gate"
+23:00,243.9,23,9874875,32880,Frame lesson; add item 13 to prompt_template.md; update review.md

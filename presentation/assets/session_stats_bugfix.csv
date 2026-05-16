@@ -1,0 +1,18 @@
+Time (UTC),Duration (s),API Calls,Context Tokens,Output Tokens,Action
+21:08,361.4,20,4636167,78866,"Diagnose ""selection flash"" bug; switch from full figure rebuild to dash.Patch on selectedpoints"
+21:20,289.0,15,3942188,59243,New bug: cross-chart selection not clearing other chart; try clearing layout.selections + selectionrevision bump
+21:39,93.8,13,3666955,47219,Bug: all selections wipe on cross-chart select; explain bounce mechanism
+21:52,127.1,6,1776396,54833,Enumerate 4 selection mechanisms + 3 candidate fixes
+21:58,122.2,2,625388,17576,Explain why overwriting layout.selections can't escape Plotly's null-fire
+22:05,48.8,9,2909934,4948,"Apply option (b): keep stale outline, no layout.selections clearing"
+22:08,94.0,9,2960348,15845,Bug: stale outline overrides our selectedpoints; explain Plotly precedence
+22:16,230.0,11,3801952,46730,Move all visual updates to clientside JS (Plotly.restyle + Plotly.relayout)
+22:20,79.9,2,704934,10626,Bounce still happens through JS path
+22:28,277.0,2,715616,41754,Discuss save/clear/restore pattern; settle on bounce-signature detection
+22:38,67.1,11,4189619,5353,Apply timing + source-mismatch bounce detection in update_die_selection
+22:40,109.8,11,4260955,12426,Move patch_selection_styling back to Python Patch
+22:48,196.5,8,3196276,43177,Bug: still clears on first cross-chart select; second works
+22:53,99.2,10,4104935,18199,"Add debug prints; logs reveal Plotly fires {points: []}, not null; generalize gate"
+23:00,39.8,4,1659198,5612,Frame the lesson for the talk audience
+23:06,91.7,13,5575437,13732,Add item 13 (defensive event handling) to prompt_template.md
+23:13,112.4,6,2640240,13536,Update review.md with post-delivery iterations and final architecture
